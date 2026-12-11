@@ -73,10 +73,12 @@ RUN npm install -g rtlcss
 RUN npm install -g bpmn-js
 
 # Install wkhtmltopdf (specific version for headers/footers support)
-RUN wget -q https://github.com/wkhtmltopdf/packaging/releases/download/0.12.6.1-3/wkhtmltox_0.12.6.1-3.jammy_amd64.deb \
+# The package for the platform being built: amd64 or arm64.
+ARG TARGETARCH
+RUN wget -q https://github.com/wkhtmltopdf/packaging/releases/download/0.12.6.1-3/wkhtmltox_0.12.6.1-3.jammy_${TARGETARCH}.deb \
     && apt-get update \
-    && apt-get install -y --no-install-recommends ./wkhtmltox_0.12.6.1-3.jammy_amd64.deb \
-    && rm wkhtmltox_0.12.6.1-3.jammy_amd64.deb \
+    && apt-get install -y --no-install-recommends ./wkhtmltox_0.12.6.1-3.jammy_${TARGETARCH}.deb \
+    && rm wkhtmltox_0.12.6.1-3.jammy_${TARGETARCH}.deb \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
@@ -167,7 +169,13 @@ RUN cd /opt/odoo/src/odoo/odoo/addons && \
     2>/dev/null || true
 
 # Install Python dependencies with gevent compatibility fix and ensure critical packages
-# First install everything except gevent, then install a compatible gevent version
+# First install everything except gevent, then install a compatible gevent version.
+# A pinned package without a wheel for the platform (cbor2 on arm64) is built
+# from source, and its build still imports pkg_resources, which setuptools 81
+# removed: the build environments get an older setuptools.
+RUN echo 'setuptools<81' > /tmp/build-constraints.txt
+ENV PIP_BUILD_CONSTRAINT=/tmp/build-constraints.txt \
+    PIP_CONSTRAINT=/tmp/build-constraints.txt
 RUN sed '/^gevent==/d' /opt/odoo/src/odoo/requirements.txt > /tmp/requirements-no-gevent.txt && \
     /opt/odoo/venv/bin/pip install -r /tmp/requirements-no-gevent.txt && \
     /opt/odoo/venv/bin/pip install 'gevent>=22.8.0'
