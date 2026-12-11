@@ -23,6 +23,13 @@ jobs:
     - name: Checkout repository
       uses: actions/checkout@v4
 
+    # The image is published for amd64 and arm64; the arm64 half is built
+    # under emulation.
+    - name: Set up QEMU
+      uses: docker/setup-qemu-action@v3
+      with:
+        platforms: arm64
+
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v3
 
@@ -76,6 +83,7 @@ jobs:
       with:
         context: .
         target: development  # Build the development target
+        platforms: linux/amd64,linux/arm64
         push: true
         tags: ${{ steps.image-info.outputs.tags }}
         labels: |

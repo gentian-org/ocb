@@ -73,10 +73,12 @@ RUN npm install -g rtlcss
 RUN npm install -g bpmn-js
 
 # Install wkhtmltopdf (specific version for headers/footers support)
-RUN wget -q https://github.com/wkhtmltopdf/packaging/releases/download/0.12.6.1-3/wkhtmltox_0.12.6.1-3.jammy_amd64.deb \
+# The package for the platform being built: amd64 or arm64.
+ARG TARGETARCH
+RUN wget -q https://github.com/wkhtmltopdf/packaging/releases/download/0.12.6.1-3/wkhtmltox_0.12.6.1-3.jammy_${TARGETARCH}.deb \
     && apt-get update \
-    && apt-get install -y --no-install-recommends ./wkhtmltox_0.12.6.1-3.jammy_amd64.deb \
-    && rm wkhtmltox_0.12.6.1-3.jammy_amd64.deb \
+    && apt-get install -y --no-install-recommends ./wkhtmltox_0.12.6.1-3.jammy_${TARGETARCH}.deb \
+    && rm wkhtmltox_0.12.6.1-3.jammy_${TARGETARCH}.deb \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
