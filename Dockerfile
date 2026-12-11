@@ -169,7 +169,13 @@ RUN cd /opt/odoo/src/odoo/odoo/addons && \
     2>/dev/null || true
 
 # Install Python dependencies with gevent compatibility fix and ensure critical packages
-# First install everything except gevent, then install a compatible gevent version
+# First install everything except gevent, then install a compatible gevent version.
+# A pinned package without a wheel for the platform (cbor2 on arm64) is built
+# from source, and its build still imports pkg_resources, which setuptools 81
+# removed: the build environments get an older setuptools.
+RUN echo 'setuptools<81' > /tmp/build-constraints.txt
+ENV PIP_BUILD_CONSTRAINT=/tmp/build-constraints.txt \
+    PIP_CONSTRAINT=/tmp/build-constraints.txt
 RUN sed '/^gevent==/d' /opt/odoo/src/odoo/requirements.txt > /tmp/requirements-no-gevent.txt && \
     /opt/odoo/venv/bin/pip install -r /tmp/requirements-no-gevent.txt && \
     /opt/odoo/venv/bin/pip install 'gevent>=22.8.0'
