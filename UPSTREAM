@@ -7,7 +7,7 @@
 # a named owner, CVE monitoring, and a documented comparison against upstream.
 
 REPO=https://github.com/OCA/OCB.git
-BRANCH=19.0
+BRANCH=20.0
 
 # Owner accountable for this fork, including its CVE response
 # (docs/app-customization.md §2.7).

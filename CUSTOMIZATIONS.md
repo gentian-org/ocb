@@ -10,7 +10,7 @@ diffs — see [`patches/README.md`](patches/README.md) for why both forms are us
 
 **Owner of this whole fork:** `platform-erp` · **CVE watch:** yes — track
 [OCA/OCB security advisories](https://github.com/OCA/OCB/security) and Odoo's own
-release notes for the pinned `19.0` branch.
+release notes for the pinned `20.0` branch.
 
 ---
 

@@ -1,4 +1,4 @@
-# Multi-stage Dockerfile for OCB 19.0 on Ubuntu
+# Multi-stage Dockerfile for OCB 20.0 on Ubuntu
 # Can be used for both development and production
 #
 # FIXES APPLIED:
@@ -12,7 +12,7 @@
 # This build ensures pure OCB Community functionality without Enterprise contamination
 
 # Development stage - includes all dev tools
-FROM ubuntu:22.04 AS dev-base
+FROM ubuntu:24.04 AS dev-base
 
 # Set environment variables
 ENV DEBIAN_FRONTEND=noninteractive \
@@ -110,8 +110,8 @@ RUN echo '#!/bin/bash\nsource /opt/odoo/venv/bin/activate\nexec python "$@"' > /
     chmod +x /usr/local/bin/odoo-bin
 USER odoo
 
-# Clone OCB 19.0
-RUN git clone --depth 1 --branch 19.0 https://github.com/OCA/OCB.git /opt/odoo/src/odoo
+# Clone OCB 20.0
+RUN git clone --depth 1 --branch 20.0 https://github.com/OCA/OCB.git /opt/odoo/src/odoo
 
 # Copy Enterprise cleanup script
 COPY --chown=odoo:odoo cleanup_enterprise.py /tmp/cleanup_enterprise.py
